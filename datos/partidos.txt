@@ -11,6 +11,16 @@ Estado: cerrado
 
 == 2026-11-28 ==
 Plazas: 4
-Apuntados: Gonzalo, Liam, Peihao, Chloe S., Martín T., Marc, Lucas, Manuel M., Mateo L., Álvaro
+Apuntados: Gonzalo, Liam, Peihao, Chloe S., Martín T., Marc, Lucas A., Manuel M., Mateo L., Álvaro
 Convocados: Gonzalo, Liam, Peihao, Marc
 Estado: cerrado
+
+== 2026-12-19 ==
+Plazas: 5
+Apuntados: 
+Estado: abierto
+
+== 2026-12-19 ==
+Plazas: 4
+Apuntados: Amina, Manuel M., Chloe S., Marc, Mateo L., Jacobo, Martín T., Lucas, Liam, Alonso
+Estado: abierto
