@@ -16,11 +16,6 @@ Convocados: Gonzalo, Liam, Peihao, Marc
 Estado: cerrado
 
 == 2026-12-19 ==
-Plazas: 5
-Apuntados: 
-Estado: abierto
-
-== 2026-12-19 ==
 Plazas: 4
-Apuntados: Amina, Manuel M., Chloe S., Marc, Mateo L., Jacobo, Martín T., Lucas, Liam, Alonso
+Apuntados: Amina, Manuel M., Chloe S., Marc, Mateo L., Jacobo, Martín T., Lucas A., Liam, Alonso
 Estado: abierto
