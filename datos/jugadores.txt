@@ -2,3 +2,14 @@
 # Si alguien deja el equipo, se añade «(baja)» al final de su nombre.
 # Las líneas que empiezan por # son comentarios.
 
+Manuel M.
+Jacobo
+Chloe S.
+Martín T.
+Mateo L.
+Gonzalo
+Liam
+Peihao
+Marc
+Lucas
+Álvaro

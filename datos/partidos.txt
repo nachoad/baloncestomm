@@ -2,3 +2,15 @@
 # Debajo: plazas, jugadores apuntados (podían ir), convocados y estado
 # (abierto = pendiente de decidir; cerrado = convocatoria confirmada).
 # Las líneas que empiezan por # son comentarios.
+
+== 2026-11-21 ==
+Plazas: 5
+Apuntados: Manuel M., Jacobo, Chloe S., Martín T., Mateo L.
+Convocados: Manuel M., Jacobo, Chloe S., Martín T., Mateo L.
+Estado: cerrado
+
+== 2026-11-28 ==
+Plazas: 4
+Apuntados: Gonzalo, Liam, Peihao, Chloe S., Martín T., Marc, Lucas, Manuel M., Mateo L., Álvaro
+Convocados: Gonzalo, Liam, Peihao, Marc
+Estado: cerrado
