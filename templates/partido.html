@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Partido {{ p.fecha_legible }}{% endblock %}
+{% block contenido %}
+<h1>Partido del {{ p.fecha_legible }}{% if p.rival %} · {{ p.rival }}{% endif %}</h1>
+
+{% if p.cerrado %}
+<section class="tarjeta">
+  <h2>Convocados ({{ p.convocados|length }} de {{ p.plazas }} plazas)</h2>
+  <ul class="nombres">{% for n in p.convocados %}<li class="si">{{ n }}</li>{% endfor %}</ul>
+  {% if p.fuera %}
+  <h3>Apuntados que no van</h3>
+  <ul class="nombres">{% for n in p.fuera %}<li class="no">{{ n }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h3>Mensaje para el grupo</h3>
+  <textarea readonly rows="{{ p.convocados|length + 3 }}" onclick="this.select()">Convocatoria partido {{ p.fecha_legible }}{% if p.rival %} contra {{ p.rival }}{% endif %}:
+{% for n in p.convocados %}- {{ n }}
+{% endfor %}</textarea>
+  <form method="post" action="{{ url_for('reabrir', fecha=p.fecha) }}"
+        onsubmit="return confirm('¿Reabrir el partido? Se borrará la convocatoria guardada.')">
+    <button class="secundario">Reabrir para cambiarla</button>
+  </form>
+</section>
+{% else %}
+<section class="tarjeta">
+  <h2>1. ¿Quién puede ir?</h2>
+  <form method="post" action="{{ url_for('guardar_apuntados', fecha=p.fecha) }}">
+    <label>Plazas para este partido
+      <input type="number" name="plazas" min="1" value="{{ p.plazas }}" class="corto">
+    </label>
+    {% if jugadores %}
+    <div class="casillas">
+      {% for j in jugadores %}
+      <label class="casilla">
+        <input type="checkbox" name="apuntado" value="{{ j.nombre }}" {% if j.nombre in p.apuntados %}checked{% endif %}>
+        {{ j.nombre }}
+      </label>
+      {% endfor %}
+    </div>
+    <button>Guardar apuntados</button>
+    {% else %}
+    <p>No hay jugadores. <a href="{{ url_for('jugadores') }}">Añádelos aquí</a>.</p>
+    {% endif %}
+  </form>
+</section>
+
+{% if candidatos %}
+<section class="tarjeta" id="propuesta">
+  <h2>2. Propuesta de convocatoria</h2>
+  <p class="gris">Van primero quienes menos han sido convocados. Si empatan, quien más veces se ha quedado fuera;
+    después, quien lleva más tiempo sin ir; y si aún empatan, sorteo. Puedes cambiar las casillas antes de confirmar.</p>
+  <form method="post" action="{{ url_for('confirmar', fecha=p.fecha) }}">
+    <table>
+      <thead><tr><th>#</th><th>Va</th><th>Jugador</th><th>Hasta ahora</th></tr></thead>
+      <tbody>
+      {% for c in candidatos %}
+      <tr class="{{ 'si' if c.elegido else 'no' }}">
+        <td>{{ loop.index }}</td>
+        <td><input type="checkbox" name="convocado" value="{{ c.nombre }}" {% if c.elegido %}checked{% endif %}></td>
+        <td>{{ c.nombre }}</td>
+        <td class="gris">{{ c.motivo }}</td>
+      </tr>
+      {% if loop.index == p.plazas and not loop.last %}
+      <tr class="corte"><td colspan="4">— {{ p.plazas }} plazas —</td></tr>
+      {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if candidatos|length < p.plazas %}
+    <p class="aviso">Hay {{ candidatos|length }} apuntados para {{ p.plazas }} plazas: van todos.</p>
+    {% endif %}
+    <button>3. Confirmar convocatoria</button>
+  </form>
+</section>
+{% endif %}
+
+<form method="post" action="{{ url_for('borrar', fecha=p.fecha) }}"
+      onsubmit="return confirm('¿Borrar este partido?')">
+  <button class="peligro">Borrar partido</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,4 @@
+# Partidos del equipo. Cada partido empieza con su fecha entre «==».
+# Debajo: plazas, jugadores apuntados (podían ir), convocados y estado
+# (abierto = pendiente de decidir; cerrado = convocatoria confirmada).
+# Las líneas que empiezan por # son comentarios.

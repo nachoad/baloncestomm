@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Error{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+  <h1>Algo no cuadra</h1>
+  <p class="aviso error">{{ mensaje }}</p>
+  <p>Si el problema está en un archivo de datos, corrígelo y vuelve a cargar la página.</p>
+</section>
+{% endblock %}

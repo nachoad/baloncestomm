@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Partidos{% endblock %}
+{% block contenido %}
+{% if not hay_jugadores %}
+<p class="aviso">Primero añade a los jugadores en <a href="{{ url_for('jugadores') }}">Jugadores</a>.</p>
+{% endif %}
+
+<section class="tarjeta">
+  <h1>Partidos pendientes</h1>
+  {% if abiertos %}
+  <ul class="lista">
+    {% for p in abiertos %}
+    <li>
+      <a href="{{ url_for('partido', fecha=p.fecha) }}"><strong>{{ p.fecha_legible }}</strong>{% if p.rival %} · {{ p.rival }}{% endif %}</a>
+      <span class="gris">{{ p.plazas }} plazas · {{ p.apuntados|length }} apuntados</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="gris">No hay partidos pendientes.</p>
+  {% endif %}
+</section>
+
+<section class="tarjeta">
+  <h2>Nuevo partido</h2>
+  <form method="post" action="{{ url_for('crear_partido') }}" class="fila">
+    <label>Fecha <input type="date" name="fecha" value="{{ hoy }}" required></label>
+    <label>Rival <input name="rival" placeholder="Opcional"></label>
+    <label>Plazas <input type="number" name="plazas" min="1" value="10" required class="corto"></label>
+    <button>Crear</button>
+  </form>
+</section>
+
+{% if ultimos %}
+<section class="tarjeta">
+  <h2>Últimas convocatorias</h2>
+  <ul class="lista">
+    {% for p in ultimos %}
+    <li>
+      <a href="{{ url_for('partido', fecha=p.fecha) }}"><strong>{{ p.fecha_legible }}</strong>{% if p.rival %} · {{ p.rival }}{% endif %}</a>
+      <span class="gris">{{ p.convocados|length }} de {{ p.apuntados|length }} apuntados</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('historico') }}">Ver todo el histórico →</a></p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,4 @@
+# Jugadores del equipo: uno por línea.
+# Si alguien deja el equipo, se añade «(baja)» al final de su nombre.
+# Las líneas que empiezan por # son comentarios.
+

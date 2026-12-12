@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Convocatorias{% endblock %} · baloncestomm</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header>
+    <a class="marca" href="{{ url_for('inicio') }}">🏀 Convocatorias</a>
+    <nav>
+      <a href="{{ url_for('inicio') }}">Partidos</a>
+      <a href="{{ url_for('historico') }}">Histórico</a>
+      <a href="{{ url_for('jugadores') }}">Jugadores</a>
+      {% if con_clave and session.get('entrenador') %}
+      <form method="post" action="{{ url_for('salir') }}"><button class="enlace">Salir</button></form>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for tipo, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ tipo }}">{{ mensaje }}</p>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

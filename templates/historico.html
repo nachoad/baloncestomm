@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico{% endblock %}
+{% block contenido %}
+<h1>Histórico</h1>
+
+<section class="tarjeta">
+  <h2>Reparto por jugador</h2>
+  {% if resumen %}
+  <table>
+    <thead><tr><th>Jugador</th><th>Apuntado</th><th>Convocado</th><th>Fuera</th><th>% convocado</th></tr></thead>
+    <tbody>
+    {% for j, h in resumen %}
+    <tr>
+      <td>{{ j.nombre }}{% if not j.activo %} <span class="gris">(baja)</span>{% endif %}</td>
+      <td>{{ h.apuntado if h else 0 }}</td>
+      <td><strong>{{ h.convocatorias if h else 0 }}</strong></td>
+      <td>{{ h.fuera if h else 0 }}</td>
+      <td>{% if h and h.apuntado %}{{ (100 * h.convocatorias / h.apuntado)|round|int }} %{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="gris">Aún no hay jugadores.</p>
+  {% endif %}
+</section>
+
+<section class="tarjeta">
+  <h2>Partidos</h2>
+  {% for p in partidos %}
+  <article class="partido">
+    <h3><a href="{{ url_for('partido', fecha=p.fecha) }}">{{ p.fecha_legible }}</a>{% if p.rival %} · {{ p.rival }}{% endif %}
+      <span class="gris">{{ p.plazas }} plazas · {{ p.apuntados|length }} apuntados</span></h3>
+    <p><strong>Convocados:</strong> {{ p.convocados|join(', ') }}</p>
+    {% if p.fuera %}<p class="gris"><strong>Se quedaron fuera:</strong> {{ p.fuera|join(', ') }}</p>{% endif %}
+  </article>
+  {% else %}
+  <p class="gris">Aún no hay convocatorias confirmadas.</p>
+  {% endfor %}
+</section>
+{% endblock %}

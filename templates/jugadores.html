@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Jugadores{% endblock %}
+{% block contenido %}
+<h1>Jugadores</h1>
+
+<section class="tarjeta">
+  <h2>Añadir</h2>
+  <form method="post" action="{{ url_for('alta_jugadores') }}">
+    <label>Un nombre por línea (mejor nombre de pila o apodo: estos datos son públicos)
+      <textarea name="nombres" rows="4" required></textarea>
+    </label>
+    <button>Añadir</button>
+  </form>
+</section>
+
+<section class="tarjeta">
+  <h2>Equipo ({{ jugadores|selectattr('activo')|list|length }} en activo)</h2>
+  {% for j in jugadores %}
+  <div class="jugador {{ '' if j.activo else 'baja' }}">
+    <form method="post" action="{{ url_for('cambiar_jugador') }}" class="fila">
+      <input type="hidden" name="nombre" value="{{ j.nombre }}">
+      <input name="nuevo" value="{{ j.nombre }}" aria-label="Nombre">
+      <button name="accion" value="renombrar" class="secundario">Renombrar</button>
+      {% if j.activo %}
+      <button name="accion" value="baja" class="secundario">Dar de baja</button>
+      {% else %}
+      <button name="accion" value="alta" class="secundario">Volver a dar de alta</button>
+      <span class="gris">de baja</span>
+      {% endif %}
+    </form>
+  </div>
+  {% else %}
+  <p class="gris">Todavía no hay jugadores.</p>
+  {% endfor %}
+</section>
+{% endblock %}
