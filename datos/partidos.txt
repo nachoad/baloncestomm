@@ -17,5 +17,6 @@ Estado: cerrado
 
 == 2026-12-19 ==
 Plazas: 4
-Apuntados: Amina, Manuel M., Chloe S., Marc, Mateo L., Jacobo, Martín T., Lucas A., Liam, Alonso
-Estado: abierto
+Apuntados: Amina, Manuel M., Chloe S., Marc, Mateo L., Jacobo, Martín T., Lucas A., Liam, Alonso, Peihao
+Convocados: Amina, Lucas A., Alonso, Liam
+Estado: cerrado
