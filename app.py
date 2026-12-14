@@ -203,7 +203,12 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
             if h is None and not j.activo:
                 continue
             resumen.append((j, h))
-        resumen.sort(key=lambda r: (r[1].convocatorias if r[1] else 0, r[0].nombre.lower()))
+        # Primero quien más veces se ha quedado fuera; si empatan, quien menos ha ido.
+        resumen.sort(key=lambda r: (
+            -(r[1].fuera if r[1] else 0),
+            r[1].convocatorias if r[1] else 0,
+            r[0].nombre.lower(),
+        ))
         return render_template("historico.html", partidos=cerrados, resumen=resumen)
 
     # --- jugadores -------------------------------------------------------
