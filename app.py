@@ -5,24 +5,18 @@ import os
 from datetime import date
 from functools import wraps
 
+from urllib.parse import urlparse
+
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 
 from almacen import AlmacenDisco, Datos, ErrorDatos, Jugador, Partido, validar_fecha, validar_nombre
-from github import AlmacenGitHub, ErrorGitHub
 from seleccion import historiales, proponer
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
+HOSTS_PERMITIDOS = {"localhost", "127.0.0.1"}
 
 
 def crear_almacen():
-    token = os.environ.get("GITHUB_TOKEN")
-    if token:
-        return AlmacenGitHub(
-            repo=os.environ.get("GITHUB_REPO", "nachoad/baloncestomm"),
-            rama=os.environ.get("GITHUB_RAMA", "main"),
-            carpeta=os.environ.get("GITHUB_RUTA", "datos"),
-            token=token,
-        )
     return AlmacenDisco(os.environ.get("DATOS_DIR", os.path.join(CARPETA, "datos")))
 
 
@@ -31,12 +25,21 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
     app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
-    if os.environ.get("RENDER"):
-        app.config["SESSION_COOKIE_SECURE"] = True
     clave = clave if clave is not None else os.environ.get("ENTRENADOR_CLAVE", "")
     datos = Datos(almacen or crear_almacen())
 
     # --- acceso ----------------------------------------------------------
+
+    @app.before_request
+    def proteger_peticiones():
+        """Solo se sirve a localhost (contra DNS rebinding) y los POST tienen
+        que venir de la propia web (contra CSRF desde otra web abierta en el
+        navegador, que siempre envía Origin)."""
+        if urlparse(f"//{request.host}").hostname not in HOSTS_PERMITIDOS:
+            abort(403)
+        origen = request.headers.get("Origin")
+        if request.method == "POST" and origen and urlparse(origen).netloc != request.host:
+            abort(403)
 
     def requiere_entrenador(vista):
         @wraps(vista)
@@ -74,10 +77,6 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
     def error_datos(e):
         return render_template("error.html", mensaje=str(e)), 500
 
-    @app.errorhandler(ErrorGitHub)
-    def error_github(e):
-        return render_template("error.html", mensaje=str(e)), 502
-
     def buscar_partido(partidos: list[Partido], fecha: str) -> Partido:
         for p in partidos:
             if p.fecha == fecha:
@@ -114,7 +113,7 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
             return redirect(url_for("partido", fecha=fecha))
         rival = " ".join(request.form.get("rival", "").replace("=", "").split())
         partidos.append(Partido(fecha=fecha, rival=rival, plazas=plazas))
-        datos.guardar_partidos(partidos, f"Nuevo partido {fecha}")
+        datos.guardar_partidos(partidos)
         return redirect(url_for("partido", fecha=fecha))
 
     @app.route("/partido/<fecha>")
@@ -144,7 +143,7 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
                 p.plazas = plazas
         except ValueError:
             pass
-        datos.guardar_partidos(partidos, f"Apuntados {fecha}")
+        datos.guardar_partidos(partidos)
         flash("Apuntados guardados. Abajo tienes la propuesta de convocatoria.", "ok")
         return redirect(url_for("partido", fecha=fecha) + "#propuesta")
 
@@ -161,7 +160,7 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
             flash("Marca al menos un jugador convocado.", "error")
             return redirect(url_for("partido", fecha=fecha) + "#propuesta")
         p.cerrado = True
-        datos.guardar_partidos(partidos, f"Convocatoria {fecha}")
+        datos.guardar_partidos(partidos)
         if len(p.convocados) != p.plazas:
             flash(f"Convocatoria guardada con {len(p.convocados)} jugadores para {p.plazas} plazas.", "aviso")
         else:
@@ -175,7 +174,7 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
         p = buscar_partido(partidos, fecha)
         p.cerrado = False
         p.convocados = []
-        datos.guardar_partidos(partidos, f"Reabierto {fecha}")
+        datos.guardar_partidos(partidos)
         flash("Partido reabierto: la convocatoria anterior se ha borrado.", "aviso")
         return redirect(url_for("partido", fecha=fecha))
 
@@ -185,7 +184,7 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
         _, partidos = datos.cargar()
         p = buscar_partido(partidos, fecha)
         partidos.remove(p)
-        datos.guardar_partidos(partidos, f"Borrado partido {fecha}")
+        datos.guardar_partidos(partidos)
         flash(f"Partido del {p.fecha_legible} borrado.", "ok")
         return redirect(url_for("inicio"))
 
@@ -240,7 +239,7 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
             nuevos.append(Jugador(nombre))
         if nuevos:
             lista.extend(nuevos)
-            datos.guardar_jugadores(lista, "Alta de jugadores")
+            datos.guardar_jugadores(lista)
             flash(f"Añadidos: {', '.join(j.nombre for j in nuevos)}.", "ok")
         return redirect(url_for("jugadores"))
 
@@ -255,10 +254,10 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
         accion = request.form.get("accion")
         if accion == "baja":
             j.activo = False
-            datos.guardar_jugadores(lista, f"Baja de {j.nombre}")
+            datos.guardar_jugadores(lista)
         elif accion == "alta":
             j.activo = True
-            datos.guardar_jugadores(lista, f"Vuelve {j.nombre}")
+            datos.guardar_jugadores(lista)
         elif accion == "renombrar":
             try:
                 nuevo = validar_nombre(request.form.get("nuevo", ""))
@@ -279,14 +278,10 @@ def crear_app(almacen=None, clave: str | None = None) -> Flask:
                             listado[i] = nuevo
                             cambia = True
             if cambia:
-                datos.guardar_partidos(partidos, f"Renombrado {antiguo} a {nuevo}")
-            datos.guardar_jugadores(lista, f"Renombrado {antiguo} a {nuevo}")
+                datos.guardar_partidos(partidos)
+            datos.guardar_jugadores(lista)
             flash(f"«{antiguo}» ahora se llama «{nuevo}».", "ok")
         return redirect(url_for("jugadores"))
-
-    @app.route("/salud")
-    def salud():
-        return "ok"
 
     return app
 

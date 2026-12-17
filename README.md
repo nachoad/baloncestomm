@@ -52,7 +52,8 @@ Estado: cerrado
 ```bash
 ./arrancar.sh                          # http://127.0.0.1:5055, datos en datos/
 DATOS_DIR=local/prueba ./arrancar.sh   # para probar sin tocar los datos reales
+./parar.sh 5055                        # parar
 .venv/bin/pytest tests/                # tests
 ```
 
-Despliegue en Render (gratis): ver [docs/despliegue.md](docs/despliegue.md).
+Es una web solo local: no se publica en Internet. Los cambios quedan en `datos/` y se suben al repositorio con un commit.

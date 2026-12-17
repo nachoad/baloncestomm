@@ -60,7 +60,7 @@ def test_nombres_sin_distinguir_mayusculas():
 def test_datos_en_disco(tmp_path):
     datos = Datos(AlmacenDisco(str(tmp_path)))
     assert datos.cargar() == ([], [])
-    datos.guardar_jugadores([Jugador("Ana")], "x")
-    datos.guardar_partidos([Partido("2026-12-14", plazas=1, apuntados=["Ana"])], "x")
+    datos.guardar_jugadores([Jugador("Ana")])
+    datos.guardar_partidos([Partido("2026-12-14", plazas=1, apuntados=["Ana"])])
     jugadores, partidos = datos.cargar()
     assert jugadores == [Jugador("Ana")] and partidos[0].apuntados == ["Ana"]

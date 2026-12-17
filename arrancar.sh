@@ -6,5 +6,8 @@ if [ ! -d .venv ]; then
   python3 -m venv .venv
   .venv/bin/pip install -q --upgrade pip
 fi
-.venv/bin/pip install -q -r requirements.txt
+# Instala las dependencias solo la primera vez o si cambian los requirements.
+if [ ! -f .venv/.instalado ] || [ requirements.txt -nt .venv/.instalado ] || [ requirements-dev.txt -nt .venv/.instalado ]; then
+  .venv/bin/pip install -q -r requirements-dev.txt && touch .venv/.instalado
+fi
 exec .venv/bin/python app.py

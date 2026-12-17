@@ -205,7 +205,7 @@ class AlmacenDisco:
         with open(ruta, encoding="utf-8") as f:
             return f.read()
 
-    def escribir(self, archivo: str, texto: str, mensaje: str) -> None:
+    def escribir(self, archivo: str, texto: str) -> None:
         os.makedirs(self.carpeta, exist_ok=True)
         ruta = os.path.join(self.carpeta, archivo)
         temporal = ruta + ".tmp"
@@ -215,7 +215,7 @@ class AlmacenDisco:
 
 
 class Datos:
-    """Jugadores y partidos leídos de un almacén (disco o GitHub)."""
+    """Jugadores y partidos leídos de un almacén (hoy, siempre el disco)."""
 
     def __init__(self, almacen):
         self.almacen = almacen
@@ -225,8 +225,8 @@ class Datos:
         partidos = leer_partidos(self.almacen.leer(ARCHIVO_PARTIDOS), jugadores)
         return jugadores, partidos
 
-    def guardar_jugadores(self, jugadores: list[Jugador], mensaje: str) -> None:
-        self.almacen.escribir(ARCHIVO_JUGADORES, escribir_jugadores(jugadores), mensaje)
+    def guardar_jugadores(self, jugadores: list[Jugador]) -> None:
+        self.almacen.escribir(ARCHIVO_JUGADORES, escribir_jugadores(jugadores))
 
-    def guardar_partidos(self, partidos: list[Partido], mensaje: str) -> None:
-        self.almacen.escribir(ARCHIVO_PARTIDOS, escribir_partidos(partidos), mensaje)
+    def guardar_partidos(self, partidos: list[Partido]) -> None:
+        self.almacen.escribir(ARCHIVO_PARTIDOS, escribir_partidos(partidos))

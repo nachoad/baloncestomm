@@ -8,7 +8,7 @@ Todo en español: UI, nombres de código, comentarios, docs, commits y respuesta
 
 ## Qué es
 
-Web simple para un entrenador de baloncesto infantil: propone la convocatoria de cada partido de forma justa (primero quien menos ha jugado) y guarda el histórico de apuntados y convocados. Solo la usa el entrenador (clave en `ENTRENADOR_CLAVE`; sin clave, sin login).
+Web local de consulta para un entrenador de baloncesto infantil: propone la convocatoria de cada partido de forma justa (primero quien menos ha jugado) y guarda el histórico de apuntados y convocados. Solo la usa el entrenador, en local (127.0.0.1); no se despliega en Internet (decisión del usuario, 2026-12-17). La clave `ENTRENADOR_CLAVE` es opcional (sin clave, sin login).
 
 Flask + Jinja2 + CSS propio. Sin base de datos, sin JS de build. Mantenerla simple y sin dependencias innecesarias.
 
@@ -17,17 +17,19 @@ Flask + Jinja2 + CSS propio. Sin base de datos, sin JS de build. Mantenerla simp
 ```bash
 ./arrancar.sh                          # http://127.0.0.1:5055 (crea .venv la primera vez)
 DATOS_DIR=local/prueba ./arrancar.sh   # datos de prueba (local/ está ignorado)
+./parar.sh 5055                        # para la instancia que escucha en el 5055 (solo si es de esta carpeta)
 .venv/bin/pytest tests/
 ```
+
+`arrancar.sh` instala `requirements-dev.txt` (Flask + pytest) solo al crear el `.venv` o si cambian los requirements.
 
 Puerto **5055** (5000, 8080, 8090, 8091, 8787 y 8788 son de otros proyectos).
 
 ## Estructura
 
-- `app.py`: rutas (`/`, `/partido/<fecha>`, `/historico`, `/jugadores`, `/entrar`, `/salud`). `crear_app(almacen, clave)` para tests y gunicorn.
+- `app.py`: rutas (`/`, `/partido/<fecha>`, `/historico`, `/jugadores`, `/entrar`). `crear_app(almacen, clave)` para los tests. Solo responde a `localhost`/`127.0.0.1` (DNS rebinding) y rechaza los POST con un `Origin` ajeno (CSRF).
 - `seleccion.py`: algoritmo justo (función pura). Orden: menos convocatorias → más veces fuera → última convocatoria más antigua → sorteo con semilla por fecha. Solo cuentan partidos cerrados anteriores.
-- `almacen.py`: formato de los .txt (leer/escribir/validar) y almacén en disco.
-- `github.py`: almacén en GitHub (API de contenidos, `urllib`, caché con `sha`, conflicto → error claro).
+- `almacen.py`: formato de los .txt (leer/escribir/validar) y almacén en disco (escritura atómica).
 
 ## Datos
 
@@ -40,9 +42,10 @@ Cualquier cambio de formato debe seguir siendo legible y compatible con los arch
 
 **El repo es público**: los datos son visibles. Usar nombres de pila o apodos; no subir datos de prueba inventados a `datos/` (usar `local/`).
 
-## Despliegue
+## Uso local y Argos
 
-Render plan gratis (`render.yaml`). El disco de Render se borra, así que con `GITHUB_TOKEN` la web lee y guarda `datos/` en este repo con un commit por cambio. `buildFilter` ignora `datos/**` para no redesplegar. Pasos en `docs/despliegue.md`. Aún no está desplegada.
+- Solo en local: no hay despliegue, ni Render ni almacén en GitHub (se quitaron el 2026-12-17). Los cambios se guardan en `datos/` y se suben con un commit a mano.
+- Argos (`/Users/nacho/projects/argos`) la arranca con «Arrancar» (`./arrancar.sh`, puerto 5055) y la para con «Parar»/«Reiniciar» vía `./parar.sh 5055`. Lo que arranca Argos se para solo en su pasada diaria de las 4:00 si lleva ≥ 2 h sin uso. Si cambia el puerto, actualizar también `argos/proyectos.json`.
 
 ## Git
 

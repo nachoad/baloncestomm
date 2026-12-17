@@ -52,3 +52,23 @@ def test_clave_obligatoria(tmp_path):
     assert cliente.post("/entrar", data={"clave": "mala"}).status_code == 200
     assert cliente.post("/entrar", data={"clave": "secreta"}).status_code == 302
     assert cliente.get("/").status_code == 200
+
+
+def test_solo_localhost(entorno):
+    cliente, _ = entorno
+    assert cliente.get("/", headers={"Host": "127.0.0.1:5055"}).status_code == 200
+    assert cliente.get("/", headers={"Host": "otra-web.example"}).status_code == 403
+
+
+def test_post_desde_otra_web(entorno):
+    cliente, datos = entorno
+    respuesta = cliente.post(
+        "/jugadores/alta", data={"nombres": "Ana"}, headers={"Origin": "https://otra-web.example"}
+    )
+    assert respuesta.status_code == 403
+    assert datos.cargar() == ([], [])
+    respuesta = cliente.post(
+        "/jugadores/alta", data={"nombres": "Ana"}, headers={"Origin": "http://localhost"}
+    )
+    assert respuesta.status_code == 302
+    assert [j.nombre for j in datos.cargar()[0]] == ["Ana"]
